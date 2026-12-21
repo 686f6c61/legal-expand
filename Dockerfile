@@ -16,8 +16,8 @@ COPY landing/ ./
 RUN printf 'PUBLIC_BOE_PROXY=%s\n' "$PUBLIC_BOE_PROXY" > .env
 RUN npm run build
 
-FROM nginx:alpine
-COPY --from=build /app/landing/dist /usr/share/nginx/html
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-EXPOSE 80
+FROM nginxinc/nginx-unprivileged:alpine
+COPY --from=build --chown=101:101 /app/landing/dist /usr/share/nginx/html
+COPY --chown=101:101 nginx.conf /etc/nginx/conf.d/default.conf
+EXPOSE 8080
 CMD ["nginx", "-g", "daemon off;"]
